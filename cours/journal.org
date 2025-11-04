@@ -18,3 +18,13 @@
   cliquer sur le bouton /download/ pour télécharger une copie PDF.
 
   https://gitlab.inria.fr/synchrone/heptagon/-/blob/ec26be27b91f3e601b98b8b7e15e8d56d4b9afc7/manual/heptagon-manual.pdf
+* Cours 2 <2025-10-06>
+  On traite des constructions de base du langage.
+* Cours 3 <2025-10-13>
+  On traite des horloges et automates.
+* Cours 4 <2025-10-20>
+  On traite des automates et tableaux.
+* Cours 5 <2025-10-27>
+  On traite des tableaux et de la génération d'échantillons audios.
+* Cours 6 <2025-11-04>
+  On traite du fonctionnement du projet.
