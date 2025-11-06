@@ -1,9 +1,50 @@
 open Globals
 
 
+node vitesseToWheels(v:float)
+      returns (rspeed : wheels)
+var 
+  vrot: float;
+let 
+  vrot=(v*.360.0)/.(pi*.cD);
+  rspeed={left=vrot;right=vrot};
+
+tel
+
+node angleToWheels(angle:float)
+        returns(rspeed: wheels)
+
+
+let 
+rspeed=idlew;
+
+tel
+
+
+
+
 node controller(sens : sensors; iti : itielts)
        returns (rspeed : wheels; arriving : bool)
+var 
+  it : itielt;
+  last index : int = 0 ;
 let
-  rspeed = { left = 0.0; right = 0.0 };
-  arriving = false;
+  it=iti.[index] default {act=Stop;param=0.0};
+  index=  (0 fby index) + if Utilities.decode_color(sens.s_road)=Green then 1 else 0;
+  
+  switch(it.act) 
+  | Go do 
+        rspeed=vitesseToWheels(it.param); 
+        arriving=false;
+  | Turn do 
+        (*A definir avec le calcul de angleToWheels*)
+        rspeed={ left = it.param*.800.0; right = 0.0 }; 
+        arriving=false;
+  | Stop do 
+        rspeed=idlew;
+        arriving=true;
+          
+  end;
+  
+  
 tel
