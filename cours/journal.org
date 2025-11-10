@@ -25,6 +25,11 @@
 * Cours 4 <2025-10-20>
   On traite des automates et tableaux.
 * Cours 5 <2025-10-27>
-  On traite des tableaux et de la génération d'échantillons audios.
+  On traite des tableaux et de la génération d'échantillons audios, disponbile dans son [dossier](audio/).
 * Cours 6 <2025-11-04>
   On traite du fonctionnement du projet.
+* Cours 7 <2025-11-10>
+  On traite de l'exemple du pendule inversé, disponible dans son [dossier](inverted-pendulum/).
+
+  On commence à expliquer la compilation d'Heptagon, avec l'explication de
+  MiniLS vers Obc jusqu'au traitement des horloges *exclu*.
