@@ -19,7 +19,7 @@
 [sdl] loaded texture orange.bmp
 [sdl] loaded texture obst.bmp
 [simulation] starting (16 ms/cycle)
-[simulation 00002969] race finished
-[simulation 00002969] shutting down, score = 37900, time = 26.900000
+[simulation 00002927] race finished
+[simulation 00002927] shutting down, score = 37910, time = 26.910000
 [simulation] race succeeded
 [log] shutting down, closing logs.txt
