@@ -1,19 +1,22 @@
 open Globals
+open Utilities
 
-node vitesseToWheels(v : float; recenter : int) returns (rspeed : wheels)
-var vrot, gain : float;
-let 
-  vrot = (v *. 360.0) /. (pi *. cD);
-  gain = 1.0;
 
-  rspeed = if recenter = 1 then
-             { left  = vrot -. gain; right = vrot +. gain }
-           else if recenter = 2 then
-             { left = vrot +. gain; right = vrot -. gain }
-           else
-             { left = vrot; right = vrot };
+node vitesseToWheels(v, err : float) returns (rspeed : wheels)
+var vrot, deriv, integ, correction : float;
+    kp, kd, ki : float;
+let
+  deriv = derivative(err, 0.01);
+  integ = integrator(0.01, 0.0, err);
+  vrot = (v *. 360.0)/.(pi *. cD);
+
+  kp = 0.5;
+  ki = 0.01;
+  kd = 70.0;
+  correction = kp *. err +. ki *. integ +. kd *. deriv;
+  rspeed = { left = vrot -. correction; right = vrot +. correction };
+
 tel
-
 
 node angleToWheels(angle:float)
         returns(rspeed: wheels)
@@ -23,11 +26,9 @@ rspeed=idlew;
 
 tel
 
-node checkColor(c : color) returns (recenter : int)
+node checkError(c : color) returns (err : float)
 let
-  recenter = if Utilities.compare_colors(c, red) >. 0.2 then 1
-             else if Utilities.compare_colors(c, blue) >. 0.2 then 2
-             else 0;
+  err = (compare_colors(c, blue) -. compare_colors(c, red));
 tel
 
 node controller(sens : sensors; iti : itielts)
@@ -41,12 +42,15 @@ let
 
   switch(it.act) 
   | Go do 
-        rspeed=vitesseToWheels(it.param, checkColor(sens.s_road));
+        rspeed=vitesseToWheels(it.param, checkError(sens.s_road));
         arriving=false;
+
   | Turn do 
         (*A definir avec le calcul de angleToWheels*)
-        rspeed={ left = it.param*.800.0; right = 0.0 }; 
+        (* Si la valeur de it.param est positif, on tourne à gauche sinon c'est à droite *)
+        rspeed=angleToWheels(it.param); 
         arriving=false;
+
   | Stop do 
         rspeed=idlew;
         arriving=true;
