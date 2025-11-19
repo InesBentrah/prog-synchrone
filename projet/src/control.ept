@@ -6,93 +6,113 @@ const ki : float = 0.5
 const kd : float = 0.3
 const act : float = 10.0
 
-node pid(e : float) returns (y : float)
-let
 
+node vitesseTovRot(v:float) returns (vrot:float)
+let
+  vrot = (v *. 360.0)/.(pi *. cD);  
+
+tel
+
+node pid(e,v: float) returns (rspeed:wheels)
+var 
+  y:float;
+let
+  ()=Debug.dbg("pid ");
   y = kp *. e +. ki *. integrator(0.01,0.0, e) +. kd *. derivative(e,0.01);
-
+  rspeed={left=vitesseTovRot(v)-.y;right=vitesseTovRot(v)+.y};
 tel
 
-node vitesseToWheels(v, err: float) returns (rspeed : wheels)
-var correction,vrot : float;
+
+
+
+node degreToRadian(angle: float) returns(radian:float)
 let
-  vrot = (v *. 360.0)/.(pi *. cD);
-  correction= pid(err);
-  
-  rspeed = { left = vrot -. correction; right = vrot +. correction };
-
+  radian=(angle*.(2.0*.pi))/.360.0;
 tel
 
-node angleToWheels(angle:float) returns(rspeed: wheels)
+
+
+(*L’équation permet de calculer l’angle en radians que le robot parcourt en une seconde 
+à partir de la différence de vitesse entre les deux roues.
+ Comme notre simulation avance par pas de 0,01 seconde, 
+ l’angle obtenu pour un pas est cent fois plus petit que celui d’une seconde.
+  Il suffit donc de multiplier ce résultat par 100 pour obtenir l’angle équivalent sur une seconde, 
+ce qui permet de faire tourner la voiture d’un degré. *)
+
+node rotate1degree(left:bool) returns (rspeed:wheels)
+var
+  vrot :float; (*m/s*)
+  r: float;
+  l:float;
+
 let 
-
-  rspeed=idlew;
-
+  vrot=vitesseTovRot(degreToRadian(1.0)*.cB)*.100.0;
+  l= if left then vrot else 0.0;
+  r= if not left then vrot else 0.0;
+  rspeed= { left=l;right=r}
 tel
 
 node checkError(c : color) returns (err : float)
 let
-
   err=Mathext.float(c.red) -. Mathext.float(c.green)
-
 tel
 
-type stat = BFRUNNING | RUNNING
 
 node controller(sens : sensors; iti : itielts)
        returns (rspeed : wheels; arriving : bool)
 var 
   it : itielt;
   last index : int = 0 ;
-  start,pstart: bool;
-  (* w0:Debug.world; *)
-  rspeednext:wheels;
+  compt: int ;
+  nextstep : bool ;
+  
+
 
 let
   it=iti.[index] default {act=Stop;param=0.0};
   -- rising_edge
-  index=  (0 fby index) + if Utilities.decode_color(sens.s_road)=Green then 1 else 0;
-  start= false fby pstart;
+  reset
+    compt=countdown(it.act=Turn,Mathext.int(abs(it.param))) 
+  every rising_edge(it.act=Turn);
+
   
-  (* ()=dbg_color("debug couleur",sens.s_road); *)
-  (* w0=Debug.d_bool(Debug.d_init(),start); *)
-  rspeed = idlew fby rspeednext;
+
+  index= 0 fby 
+  (index + 
+  if (rising_edge(Utilities.decode_color(sens.s_road) = Green)
+   or nextstep ) then 1 else 0);
   
-  automaton 
-  state BFRUNNING
-    do 
-        (*w0 = Debug.d_string(Debug.d_init(), "BFRUNNING"); *)
-        rspeednext= if sens.s_road.green>0 then {left=1.0;right=act}
-                    else if sens.s_road.red>0 then {left=act;right=1.0}
-                    else idlew;
+  ()=Debug.dbg_int("INDEX :",index);
+  ()=Debug.dbg_int("compt",compt);
+  ()=dbg_sensors("sens debug ",sens);
+  ()=dbg_colorq("couleur de feux ",decode_color(sens.s_front));
+  ()=dbg_colorq("couleur de sol ",decode_color(sens.s_road));
+  ()=dbg_action("action actuell",it.act);
+  ()=dbg_wheels("rspeed donne ",rspeed);
 
-        pstart=if sens.s_road.green>0 or sens.s_road.red>0  then false else true;
-        arriving=false;
+ 
+ 
+  switch(it.act) 
+    | Go do 
+      (* On calcule la correction *)
+      rspeed=if decode_color(sens.s_road)=Other then pid(checkError(sens.s_road),it.param) else 
+      if decode_color(sens.s_front)=Red or decode_color(sens.s_front)=Amber then idlew else {left=vitesseTovRot(it.param);right=vitesseTovRot(it.param)};
+      arriving=false;
+      nextstep=false;
 
-    unless start then RUNNING
-   
-  state RUNNING
-    do
-        (* w0 = Debug.d_string(Debug.d_init(), "RUNNING");*)
-        pstart= true;
-
-        switch(it.act) 
-          | Go do 
-            rspeednext=vitesseToWheels(it.param, checkError(sens.s_road));
-            arriving=false;
-
-          | Turn do 
-            (*A definir avec le calcul de angleToWheels*)
-            (* Si la valeur de it.param est positif, on tourne à gauche sinon c'est à droite *)
-            rspeednext=angleToWheels(it.param); 
-            arriving=false;
-
-          | Stop do 
-            rspeednext=idlew;
-            arriving=true;
-          
-        end;
-    unless not start then BFRUNNING
-  end
+    | Turn do 
+    (* Si la valeur de it.param est positif, 
+    on tourne à gauche sinon c'est à droite *)
+      rspeed= if compt>=0 then rotate1degree(it.param<.0.0) else 
+      if sens.s_road.red>0 then rotate1degree(false) else
+      if sens.s_road.green>0 then rotate1degree(true) else idlew; 
+      arriving=false;
+      nextstep = compt<0 and sens.s_road.red=0 and sens.s_road.green=0;
+    | Stop do 
+      rspeed=idlew;
+      arriving=true;
+      nextstep=false;
+    end;
+    
 
 tel
