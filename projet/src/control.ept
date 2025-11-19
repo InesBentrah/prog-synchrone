@@ -40,7 +40,6 @@ ce qui permet de faire tourner la voiture d’un degré. *)
 node rotate1degree(left:bool) returns (rspeed:wheels)
 var
   vrot :float; (*m/s*)
-  angleAbs:float;
   r: float;
   l:float;
 
@@ -79,7 +78,7 @@ let
     | Turn do 
     (*A definir avec le calcul de angleToWheels*)
     (* Si la valeur de it.param est positif, on tourne à gauche sinon c'est à droite *)
-      rspeed=(angleToWheels(it.param)) fby idlew  ; 
+      rspeed= if (countdown(true,Mathext.int(abs(it.param)))) >= 0 then rotate1degree(it.param<.0.0) else idlew  ; 
       arriving=false;
 
     | Stop do 
