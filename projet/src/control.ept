@@ -64,6 +64,7 @@ var
   it : itielt;
   last index : int = 0 ;
   compt: int ;
+  nextstep : bool ;
   
 
 
@@ -79,7 +80,7 @@ let
   index= 0 fby 
   (index + 
   if (rising_edge(Utilities.decode_color(sens.s_road) = Green)
-   or (it.act = Turn and compt = 0)) then 1 else 0);
+   or nextstep ) then 1 else 0);
   
   ()=Debug.dbg_int("INDEX :",index);
   ()=Debug.dbg_int("compt",compt);
@@ -94,20 +95,23 @@ let
   switch(it.act) 
     | Go do 
       (* On calcule la correction *)
-      rspeed=if decode_color(sens.s_road)=Other  then pid(checkError(sens.s_road),it.param) else 
+      rspeed=if decode_color(sens.s_road)=Other then pid(checkError(sens.s_road),it.param) else 
       if decode_color(sens.s_front)=Red or decode_color(sens.s_front)=Amber then idlew else {left=vitesseTovRot(it.param);right=vitesseTovRot(it.param)};
       arriving=false;
-
+      nextstep=false;
 
     | Turn do 
     (* Si la valeur de it.param est positif, 
     on tourne à gauche sinon c'est à droite *)
-      rspeed= if compt>=0 then rotate1degree(it.param<.0.0 and sens.s_road.green>0) else {left=100.0;right=100.0}; 
+      rspeed= if compt>=0 then rotate1degree(it.param<.0.0) else 
+      if sens.s_road.red>0 then rotate1degree(false) else
+      if sens.s_road.green>0 then rotate1degree(true) else idlew; 
       arriving=false;
-
+      nextstep = compt<0 and sens.s_road.red=0 and sens.s_road.green=0;
     | Stop do 
       rspeed=idlew;
       arriving=true;
+      nextstep=false;
     end;
     
 
