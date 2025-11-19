@@ -17,9 +17,11 @@ node pid(e,v: float) returns (rspeed:wheels)
 var 
   y:float;
 let
+  ()=Debug.dbg("pid ");
   y = kp *. e +. ki *. integrator(0.01,0.0, e) +. kd *. derivative(e,0.01);
   rspeed={left=vitesseTovRot(v)-.y;right=vitesseTovRot(v)+.y};
 tel
+
 
 
 
@@ -61,15 +63,18 @@ node controller(sens : sensors; iti : itielts)
 var 
   it : itielt;
   last index : int = 0 ;
-  compt : int ;
+  compt: int ;
+  
 
 
 let
   it=iti.[index] default {act=Stop;param=0.0};
   -- rising_edge
   reset
-    compt=countdown(true,Mathext.int(abs(it.param))) 
+    compt=countdown(it.act=Turn,Mathext.int(abs(it.param))) 
   every rising_edge(it.act=Turn);
+
+  
 
   index= 0 fby 
   (index + 
@@ -80,19 +85,24 @@ let
   ()=Debug.dbg_int("compt",compt);
   ()=dbg_sensors("sens debug ",sens);
   ()=dbg_colorq("couleur de feux ",decode_color(sens.s_front));
+  ()=dbg_colorq("couleur de sol ",decode_color(sens.s_road));
+  ()=dbg_action("action actuell",it.act);
+  ()=dbg_wheels("rspeed donne ",rspeed);
 
  
  
   switch(it.act) 
     | Go do 
       (* On calcule la correction *)
-      rspeed=pid(checkError(sens.s_road),it.param);
+      rspeed=if decode_color(sens.s_road)=Other  then pid(checkError(sens.s_road),it.param) else 
+      if decode_color(sens.s_front)=Red or decode_color(sens.s_front)=Amber then idlew else {left=vitesseTovRot(it.param);right=vitesseTovRot(it.param)};
       arriving=false;
+
 
     | Turn do 
     (* Si la valeur de it.param est positif, 
     on tourne à gauche sinon c'est à droite *)
-      rspeed= if compt>=0 then rotate1degree(it.param<.0.0) else idlew; 
+      rspeed= if compt>=0 then rotate1degree(it.param<.0.0 and sens.s_road.green>0) else {left=100.0;right=100.0}; 
       arriving=false;
 
     | Stop do 
