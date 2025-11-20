@@ -1,7 +1,7 @@
 open Globals
 open Utilities
 
-const kp : float = 4.0
+const kp : float = 3.9
 const ki : float = 0.5 
 const kd : float = 0.3
 const act : float = 10.0
@@ -17,9 +17,8 @@ node pid(e,v: float) returns (rspeed:wheels)
 var 
   y:float;
 let
-  --()=Debug.dbg("pid ");
   y = kp *. e +. ki *. integrator(0.01,0.0, e) +. kd *. derivative(e,0.01);
-  rspeed={left=Mathext.floor(vitesseTovRot(v)-.y);right=Mathext.floor(vitesseTovRot(v)+.y)};
+  rspeed={left=Mathext.floor(Mathext.floor(vitesseTovRot(v))-.y);right=Mathext.floor(vitesseTovRot(v))+.y};
 tel
 
 
@@ -87,16 +86,18 @@ let
   --()=dbg_sensors("sens debug ",sens);
   --()=dbg_colorq("couleur de feux ",decode_color(sens.s_front));
   --()=dbg_colorq("couleur de sol ",decode_color(sens.s_road));
-  --()=dbg_action("action actuell",it.act);
+  ()=dbg_action("action actuell :",it.act);
   --()=dbg_wheels("rspeed donne ",rspeed);
+  ()=Debug.dbg_float("param ",it.param);
 
  
  
   switch(it.act) 
     | Go do 
       (* On calcule la correction *)
-      rspeed=if decode_color(sens.s_road)=Other and sens.s_sonar>100 then pid(checkError(sens.s_road),it.param) else 
-      if decode_color(sens.s_front)=Red or decode_color(sens.s_front)=Amber or sens.s_sonar<=100 then idlew else {left=Mathext.floor(vitesseTovRot(it.param));right=Mathext.floor(vitesseTovRot(it.param))};
+      rspeed= if decode_color(sens.s_front)=Red or decode_color(sens.s_front)=Amber or sens.s_sonar<=100 then idlew
+      else if decode_color(sens.s_road)=Other then pid(checkError(sens.s_road),it.param) 
+      else {left=Mathext.floor(vitesseTovRot(it.param));right=Mathext.floor(vitesseTovRot(it.param))};
       arriving=false;
       nextstep=false;
 
@@ -104,10 +105,10 @@ let
     (* Si la valeur de it.param est positif, 
     on tourne à gauche sinon c'est à droite *)
       rspeed= if compt>=0 then rotate1degree(it.param<.0.0) else 
-      if sens.s_road.red>0 then rotate1degree(false) else
-      if sens.s_road.green>0 then rotate1degree(true) else idlew; 
+      if sens.s_road.red>10 then rotate1degree(false) else
+      if sens.s_road.green>10 then rotate1degree(true) else idlew; 
       arriving=false;
-      nextstep = compt<0 and sens.s_road.red=0 and sens.s_road.green=0;
+      nextstep = compt<0 and sens.s_road.red<=8 and sens.s_road.green<=8;
     | Stop do 
       rspeed=idlew;
       arriving=true;

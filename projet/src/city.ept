@@ -29,6 +29,9 @@ tel
 fun speed(ph : phase) returns (speed_excess : bool)
 let
   speed_excess = ph.ph_vel >. Mathext.float((lookup_phase(ph)).max_speed);
+  -- speed
+  ()=Debug.dbg_float("speed actuelle ",ph.ph_vel);
+  ()=Debug.dbg_int("speed maxi ",(lookup_phase(ph)).max_speed);
 tel
 
 fun exited_aux(pos : position; acc : bool) returns (accnew : bool)
@@ -72,7 +75,7 @@ let
   data = lookup_phase(ph);
   ang = ph.ph_head *. (pi /. 180.0);
   error = data.dir_x *. Mathext.cos(ang) +. data.dir_y *. Mathext.sin(ang);
- 
+  -- (voir l'erreur)
   wrong = error <. -. 0.5;
 tel
 
