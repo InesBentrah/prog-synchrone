@@ -94,9 +94,12 @@ let
  
   switch(it.act) 
     | Go do 
-      (* On calcule la correction *)
-      rspeed=if decode_color(sens.s_road)=Other then pid(checkError(sens.s_road),it.param) else 
-      if decode_color(sens.s_front)=Red or decode_color(sens.s_front)=Amber then idlew else {left=vitesseTovRot(it.param);right=vitesseTovRot(it.param)};
+      (* On calcule la correction si on est sur la centre sinon 
+      on regarde la feu , si la feu est rouge ou jaune on s'arrete sinon 
+      on passe normalement *)
+      rspeed=if decode_color(sens.s_road)=Other and sens.s_sonar>=50 then pid(checkError(sens.s_road),it.param) 
+      else if decode_color(sens.s_front)=Red or decode_color(sens.s_front)=Amber or sens.s_sonar<50   then idlew 
+      else {left=vitesseTovRot(it.param);right=vitesseTovRot(it.param)};
       arriving=false;
       nextstep=false;
 
