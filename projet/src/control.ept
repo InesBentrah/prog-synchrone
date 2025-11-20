@@ -71,7 +71,7 @@ let
   it=iti.[index] default {act=Stop;param=0.0};
   -- rising_edge
   reset
-    compt=countdown(it.act=Turn,Mathext.int(abs(it.param))) 
+    compt=countdown(it.act=Turn,Mathext.int(abs(it.param))+1) 
   every rising_edge(it.act=Turn);
 
   
