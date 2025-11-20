@@ -48,7 +48,11 @@ clean:
 	rm -f $(subst .o,.h,$(HEPT_OBJ))
 
 test: $(TARGET)
+<<<<<<< HEAD
 	./$< -o logs.txt assets/02.map
+=======
+	./$< -o logs.txt assets/04.map
+>>>>>>> fbe5d7f (prob de speed en ligne droite)
 
 $(TARGET): $(OBJ)
 	$(CC) $^ $(LDFLAGS) -o $@

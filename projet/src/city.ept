@@ -72,6 +72,7 @@ let
   data = lookup_phase(ph);
   ang = ph.ph_head *. (pi /. 180.0);
   error = data.dir_x *. Mathext.cos(ang) +. data.dir_y *. Mathext.sin(ang);
+ 
   wrong = error <. -. 0.5;
 tel
 
@@ -200,6 +201,8 @@ let
             + (if Utilities.rising_edge(e.dirEvent) then -2000 else 0)
             + (if collision_count = 0 then -500 else 0)
             + (if collision_count < 0 then 10 else 0);
+
+
   collision_count = Utilities.countdown(not e.collisionEvent, 20);
 tel
 
