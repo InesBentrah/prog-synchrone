@@ -17,9 +17,9 @@ node pid(e,v: float) returns (rspeed:wheels)
 var 
   y:float;
 let
-  ()=Debug.dbg("pid ");
+  --()=Debug.dbg("pid ");
   y = kp *. e +. ki *. integrator(0.01,0.0, e) +. kd *. derivative(e,0.01);
-  rspeed={left=vitesseTovRot(v)-.y;right=vitesseTovRot(v)+.y};
+  rspeed={left=Mathext.floor(vitesseTovRot(v)-.y);right=Mathext.floor(vitesseTovRot(v)+.y)};
 tel
 
 
@@ -82,21 +82,21 @@ let
   if (rising_edge(Utilities.decode_color(sens.s_road) = Green)
    or nextstep ) then 1 else 0);
   
-  ()=Debug.dbg_int("INDEX :",index);
-  ()=Debug.dbg_int("compt",compt);
-  ()=dbg_sensors("sens debug ",sens);
-  ()=dbg_colorq("couleur de feux ",decode_color(sens.s_front));
-  ()=dbg_colorq("couleur de sol ",decode_color(sens.s_road));
-  ()=dbg_action("action actuell",it.act);
-  ()=dbg_wheels("rspeed donne ",rspeed);
+  --()=Debug.dbg_int("INDEX :",index);
+  --()=Debug.dbg_int("compt",compt);
+  --()=dbg_sensors("sens debug ",sens);
+  --()=dbg_colorq("couleur de feux ",decode_color(sens.s_front));
+  --()=dbg_colorq("couleur de sol ",decode_color(sens.s_road));
+  --()=dbg_action("action actuell",it.act);
+  --()=dbg_wheels("rspeed donne ",rspeed);
 
  
  
   switch(it.act) 
     | Go do 
       (* On calcule la correction *)
-      rspeed=if decode_color(sens.s_road)=Other then pid(checkError(sens.s_road),it.param) else 
-      if decode_color(sens.s_front)=Red or decode_color(sens.s_front)=Amber then idlew else {left=vitesseTovRot(it.param);right=vitesseTovRot(it.param)};
+      rspeed=if decode_color(sens.s_road)=Other and sens.s_sonar>100 then pid(checkError(sens.s_road),it.param) else 
+      if decode_color(sens.s_front)=Red or decode_color(sens.s_front)=Amber or sens.s_sonar<=100 then idlew else {left=Mathext.floor(vitesseTovRot(it.param));right=Mathext.floor(vitesseTovRot(it.param))};
       arriving=false;
       nextstep=false;
 
