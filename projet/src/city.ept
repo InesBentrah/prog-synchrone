@@ -193,7 +193,41 @@ tel
 
 node scoringA(e : event; rstatus : status) returns (score : int)
 var penalty : int; collision_count : int;
+  cpt_lightRun : int;
+  cpt_speedExcess : int;
+  cpt_speedExcessBis : int;
+  cpt_exitRoad : int;
+  cpt_dirEvent : int;
+  cpt_collision : int;
+  event_lightRun : bool;
+  event_speedExcess_start : bool;
+  event_speedExcess_continu : bool;
+  event_exitRoad : bool;
+  event_dirEvent : bool;
 let
+  event_lightRun = Utilities.rising_edge(e.lightRun);
+  cpt_lightRun = 0 -> pre(cpt_lightRun) + (if event_lightRun then 1 else 0);
+  () = Debug.dbg_int("--> FEU GRILLE", cpt_lightRun);
+  
+  event_speedExcess_start= Utilities.rising_edge(e.speedExcess);
+  cpt_speedExcess = 0 -> pre(cpt_speedExcess) + (if event_speedExcess_start then 1 else 0);
+  () = Debug.dbg_int("--> SPEED EXCESS DEBUT", cpt_speedExcess);
+  
+  event_speedExcess_continu= e.speedExcess;
+  cpt_speedExcessBis = 0 -> pre(cpt_speedExcessBis) + (if event_speedExcess_continu then 1 else 0);
+  () = Debug.dbg_int("--> SPEED EXCESS CONTINU", cpt_speedExcessBis);
+
+  event_exitRoad = Utilities.rising_edge(e.exitRoad);
+  cpt_exitRoad = 0 -> pre(cpt_exitRoad) + (if event_exitRoad then 1 else 0);
+  () = Debug.dbg_int("--> SORTIE DE ROUTE", cpt_exitRoad);
+  
+  event_dirEvent = Utilities.rising_edge(e.dirEvent);
+  cpt_dirEvent = 0 -> pre(cpt_dirEvent) + (if event_dirEvent then 1 else 0);
+  () = Debug.dbg_int("--> CHANGEMENT DE DIRECTION", cpt_dirEvent);
+  
+  cpt_collision = 0 -> pre(cpt_collision) + (if collision_count = 0 then 1 else 0);
+  () = Debug.dbg_int("--> COLLISION", cpt_collision);
+
   score = (10000 fby score)
           + if Utilities.rising_edge(rstatus = Arrived) then 1000 else 0
           + if rstatus = Running then penalty else 0;
