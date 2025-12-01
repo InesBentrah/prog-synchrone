@@ -157,7 +157,7 @@ race_result_t simulation_loop(bool show_guide,
                               SDL_WINDOWPOS_UNDEFINED,
                               MAX_X,
                               MAX_Y,
-                              SDL_WINDOW_SHOWN)) == NULL)
+                              SDL_WINDOW_SHOWN|SDL_WINDOW_RESIZABLE)) == NULL)
       log_fatal("[sdl] could not open window (%s)\n", SDL_GetError());
 
     r = SDL_CreateRenderer(w, -1, SDL_RENDERER_ACCELERATED);
@@ -255,6 +255,13 @@ race_result_t simulation_loop(bool show_guide,
         switch (e.type) {
         case SDL_QUIT:
           quit = true;
+          break;
+        case SDL_WINDOWEVENT:
+          if (e.window.event == SDL_WINDOWEVENT_RESIZED) {
+            float newwidth = e.window.data1;
+            float newheight = e.window.data2;
+            SDL_RenderSetScale(r, newwidth / MAX_X, newheight / MAX_Y);
+          }
           break;
         case SDL_KEYDOWN:
           switch (e.key.keysym.sym) {
