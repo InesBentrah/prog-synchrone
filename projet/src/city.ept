@@ -69,12 +69,15 @@ let
                                                   false);
 tel
 
+(* The car angle with the road should be in the range -120..120 degree *)
 node wrong_dir(ph : phase) returns (wrong : bool)
-var data : map_data; error : float; ang : float;
+var data : map_data; norm, error : float; ang : float;
 let
   data = lookup_phase(ph);
   ang = ph.ph_head *. (pi /. 180.0);
+  norm = Mathext.sqrt(data.dir_x *. data.dir_x +. data.dir_y *. data.dir_y);
   error = data.dir_x *. Mathext.cos(ang) +. data.dir_y *. Mathext.sin(ang);
+<<<<<<< HEAD
 
   -- () = Debug.dbg_float("heading angle (rad)", ang);
   -- () = Debug.dbg_float("dir_x", data.dir_x);
@@ -84,6 +87,9 @@ let
   wrong = error <. -. 0.5;
   -- () = Debug.dbg_bool("wrong_dir ?", wrong);
 
+=======
+  wrong = error <. -. 0.5 *. norm;
+>>>>>>> upstream/master
 tel
 
 
@@ -200,6 +206,7 @@ tel
 (* Scoring *)
 
 node scoringA(e : event; rstatus : status) returns (score : int)
+<<<<<<< HEAD
 var penalty : int; collision_count : int;
   cpt_lightRun : int;
   cpt_speedExcess : int;
@@ -212,6 +219,9 @@ var penalty : int; collision_count : int;
   event_speedExcess_continu : bool;
   event_exitRoad : bool;
   event_dirEvent : bool;
+=======
+var penalty : int;
+>>>>>>> upstream/master
 let
   event_lightRun = Utilities.rising_edge(e.lightRun);
   cpt_lightRun = 0 -> pre(cpt_lightRun) + (if event_lightRun then 1 else 0);
@@ -244,11 +254,7 @@ let
             + (if e.speedExcess then -2 else 0)
             + (if Utilities.rising_edge(e.exitRoad) then -5000 else 0)
             + (if Utilities.rising_edge(e.dirEvent) then -2000 else 0)
-            + (if collision_count = 0 then -500 else 0)
-            + (if collision_count < 0 then 10 else 0);
-
-
-  collision_count = Utilities.countdown(not e.collisionEvent, 20);
+            + (if Utilities.rising_edge(e.collisionEvent) then -500 else 0);
 tel
 
 node scoringB(ph : phase) returns (score : int)
