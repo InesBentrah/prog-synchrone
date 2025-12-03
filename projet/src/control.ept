@@ -8,8 +8,11 @@ const act : float = 10.0
 
 
 node vitesseTovRot(v:float) returns (vrot:float)
+var newV : float;
 let
-  vrot = Mathext.floor((v *. 360.0)/.(pi *. cD));  
+  newV = min_float(v, 19.9);
+  vrot = Mathext.floor((newV *. 360.0)/.(pi *. cD)); 
+  -- () = Debug.dbg_float("vrot = ", vrot) 
 
 tel
 
@@ -89,20 +92,22 @@ let
  
   switch(it.act) 
     | Go do 
+      -- () = Debug.dbg_float("Go ", it.param);
       (* On calcule la correction *)
       rspeed = if (colorFront = Red or colorFront = Amber or sens.s_sonar<=100) then idlew
-              else if (colorRoad = Other) then pid(checkError(sens.s_road), it.param) 
-              else {left=Mathext.floor(vitesseTovRot(it.param));right=Mathext.floor(vitesseTovRot(it.param))};
+                else if (colorRoad = Other) then pid(checkError(sens.s_road), it.param) 
+                else {left=Mathext.floor(vitesseTovRot(it.param));right=Mathext.floor(vitesseTovRot(it.param))};
       
       arriving=false;
       nextstep=false;
 
     | Turn do 
     (* Si la valeur de it.param est positif, on tourne à gauche sinon c'est à droite *)
+      -- () = Debug.dbg_float("Turn ", it.param);
       rspeed= if compt>=0 then rotate1degree(it.param<.0.0) 
-              else if sens.s_road.red>10 then rotate1degree(false) 
-              else if sens.s_road.green>10 then rotate1degree(true) 
-              else idlew; 
+                else if sens.s_road.red>10 then rotate1degree(false) 
+                else if sens.s_road.green>10 then rotate1degree(true) 
+                else idlew; 
 
       arriving=false;
       nextstep = compt <0 and sens.s_road.red<=8 and sens.s_road.green<=8;

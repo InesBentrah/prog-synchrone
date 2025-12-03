@@ -30,8 +30,8 @@ fun speed(ph : phase) returns (speed_excess : bool)
 let
   speed_excess = ph.ph_vel >. Mathext.float((lookup_phase(ph)).max_speed);
   -- speed
-  ()=Debug.dbg_float("speed actuelle ",ph.ph_vel);
-  ()=Debug.dbg_int("speed maxi ",(lookup_phase(ph)).max_speed);
+  -- ()=Debug.dbg_float("speed actuelle ",ph.ph_vel);
+  -- ()=Debug.dbg_int("speed maxi ",(lookup_phase(ph)).max_speed);
 tel
 
 fun exited_aux(pos : position; acc : bool) returns (accnew : bool)
@@ -75,9 +75,17 @@ let
   data = lookup_phase(ph);
   ang = ph.ph_head *. (pi /. 180.0);
   error = data.dir_x *. Mathext.cos(ang) +. data.dir_y *. Mathext.sin(ang);
-  -- (voir l'erreur)
+
+  -- () = Debug.dbg_float("heading angle (rad)", ang);
+  -- () = Debug.dbg_float("dir_x", data.dir_x);
+  -- () = Debug.dbg_float("dir_y", data.dir_y);
+  -- () = Debug.dbg_float("error", error);
+
   wrong = error <. -. 0.5;
+  -- () = Debug.dbg_bool("wrong_dir ?", wrong);
+
 tel
+
 
 fun aggregate_events(lightRun, speedExcess, exitRoad, collisionEvent,
                      wrong : bool)
@@ -207,26 +215,26 @@ var penalty : int; collision_count : int;
 let
   event_lightRun = Utilities.rising_edge(e.lightRun);
   cpt_lightRun = 0 -> pre(cpt_lightRun) + (if event_lightRun then 1 else 0);
-  () = Debug.dbg_int("--> FEU GRILLE", cpt_lightRun);
+  -- () = Debug.dbg_int("--> FEU GRILLE", cpt_lightRun);
   
-  event_speedExcess_start= Utilities.rising_edge(e.speedExcess);
+  event_speedExcess_start = Utilities.rising_edge(e.speedExcess);
   cpt_speedExcess = 0 -> pre(cpt_speedExcess) + (if event_speedExcess_start then 1 else 0);
-  () = Debug.dbg_int("--> SPEED EXCESS DEBUT", cpt_speedExcess);
+  -- () = Debug.dbg_int("--> SPEED EXCESS DEBUT", cpt_speedExcess);
   
   event_speedExcess_continu= e.speedExcess;
   cpt_speedExcessBis = 0 -> pre(cpt_speedExcessBis) + (if event_speedExcess_continu then 1 else 0);
-  () = Debug.dbg_int("--> SPEED EXCESS CONTINU", cpt_speedExcessBis);
+  -- () = Debug.dbg_int("--> SPEED EXCESS CONTINU", cpt_speedExcessBis);
 
   event_exitRoad = Utilities.rising_edge(e.exitRoad);
   cpt_exitRoad = 0 -> pre(cpt_exitRoad) + (if event_exitRoad then 1 else 0);
-  () = Debug.dbg_int("--> SORTIE DE ROUTE", cpt_exitRoad);
+  -- () = Debug.dbg_int("--> SORTIE DE ROUTE", cpt_exitRoad);
   
   event_dirEvent = Utilities.rising_edge(e.dirEvent);
   cpt_dirEvent = 0 -> pre(cpt_dirEvent) + (if event_dirEvent then 1 else 0);
-  () = Debug.dbg_int("--> CHANGEMENT DE DIRECTION", cpt_dirEvent);
+  -- () = Debug.dbg_int("--> CHANGEMENT DE DIRECTION", cpt_dirEvent);
   
-  cpt_collision = 0 -> pre(cpt_collision) + (if collision_count = 0 then 1 else 0);
-  () = Debug.dbg_int("--> COLLISION", cpt_collision);
+  cpt_collision = 0 -> pre(cpt_collision) + (if e.collisionEvent then 1 else 0);
+  -- () = Debug.dbg_int("--> COLLISION", cpt_collision);
 
   score = (10000 fby score)
           + if Utilities.rising_edge(rstatus = Arrived) then 1000 else 0
