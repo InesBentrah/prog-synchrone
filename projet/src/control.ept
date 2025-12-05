@@ -6,13 +6,13 @@ const ki : float = 0.5
 const kd : float = 0.3
 const act : float = 10.0
 
-
 node vitesseTovRot(v:float) returns (vrot:float)
 var newV : float;
 let
-  () = Debug.dbg_float("v = ", v);
-  newV = if v <. 10.0 then min_float(v, 9.9) else min_float(v, 19.9); 
-  () = Debug.dbg_float("newV = ", newV);
+  -- On a eu la decision de borner la vitesse à 20 grand max
+  newV = if v <. 19.9 then v else 18.9; 
+
+  -- () = Debug.dbg_float("newV = ", newV);
   vrot = Mathext.floor((newV *. 360.0)/.(pi *. cD)); 
   -- () = Debug.dbg_float("vrot = ", vrot) 
 
@@ -94,7 +94,7 @@ let
  
   switch(it.act) 
     | Go do 
-      () = Debug.dbg_float("Go ", it.param);
+      -- () = Debug.dbg_float("Go ", it.param);
       (* On calcule la correction *)
       rspeed = if (colorFront = Red or colorFront = Amber or sens.s_sonar<=100) then idlew
                 else if (colorRoad = Other) then pid(checkError(sens.s_road), it.param) 
@@ -105,7 +105,7 @@ let
 
     | Turn do 
     (* Si la valeur de it.param est positif, on tourne à gauche sinon c'est à droite *)
-      () = Debug.dbg_float("Turn ", it.param);
+      -- () = Debug.dbg_float("Turn ", it.param);
       rspeed= if compt>=0 then rotate1degree(it.param<.0.0) 
                 else if sens.s_road.red>10 then rotate1degree(false) 
                 else if sens.s_road.green>10 then rotate1degree(true) 
