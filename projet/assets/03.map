@@ -24,6 +24,6 @@ iti 5
 go 20
 go 15.
 turn -44.
-go 25.
+go 20.
 stop 0.
 end
