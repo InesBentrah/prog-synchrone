@@ -30,8 +30,8 @@ fun speed(ph : phase) returns (speed_excess : bool)
 let
   speed_excess = ph.ph_vel >. Mathext.float((lookup_phase(ph)).max_speed);
   -- speed
-  -- ()=Debug.dbg_float("speed actuelle ",ph.ph_vel);
-  -- ()=Debug.dbg_int("speed maxi ",(lookup_phase(ph)).max_speed);
+   --()=Debug.dbg_float("speed actuelle ",ph.ph_vel);
+  --()=Debug.dbg_int("speed maxi ",(lookup_phase(ph)).max_speed);
 tel
 
 fun exited_aux(pos : position; acc : bool) returns (accnew : bool)
