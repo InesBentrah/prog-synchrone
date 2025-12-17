@@ -7,15 +7,11 @@ const kd : float = 0.3
 const act : float = 10.0
 
 node vitesseTovRot(v:float) returns (vrot:float)
-var newV : float;
+var 
+ newV:float;
 let
-  -- On a eu la decision de borner la vitesse à 20 grand max
   newV = if v <. 19.9 then v else 18.9; 
-
-  -- () = Debug.dbg_float("newV = ", newV);
-  vrot = Mathext.floor((newV *. 360.0)/.(pi *. cD)); 
-  -- () = Debug.dbg_float("vrot = ", vrot) 
-
+  vrot =(newV *. 360.0)/.(pi *. cD); 
 tel
 
 node pid(e,v: float) returns (rspeed:wheels)
@@ -23,32 +19,25 @@ var
   y:float;
   correctVitesse : float;
 let
-
   y = kp *. e +. ki *. integrator(0.01,0.0, e) +. kd *. derivative(e,0.01);
-  correctVitesse = vitesseTovRot(v);
+  correctVitesse = Mathext.floor(vitesseTovRot(v));
   rspeed = {left = correctVitesse -. y; right = correctVitesse +. y};
 
 tel
 
 node degreToRadian(angle: float) returns(radian:float)
 let
-  radian=(angle*.(2.0*.pi))/.360.0;
+  radian=(angle*.pi) /. 180.0;
 tel
 
-(*L’équation permet de calculer l’angle en radians que le robot parcourt en une seconde 
-à partir de la différence de vitesse entre les deux roues.
- Comme notre simulation avance par pas de 0,01 seconde, 
- l’angle obtenu pour un pas est cent fois plus petit que celui d’une seconde.
-  Il suffit donc de multiplier ce résultat par 100 pour obtenir l’angle équivalent sur une seconde, 
-ce qui permet de faire tourner la voiture d’un degré. *)
-
-node rotate1degree(left:bool) returns (rspeed:wheels)
+node rotate(left:bool;degree:float) returns (rspeed:wheels)
 var
   vrot :float; (*m/s*)
 let 
-  vrot=vitesseTovRot(degreToRadian(1.0)*.cB)*.100.0;
+  vrot=  vitesseTovRot( degreToRadian(degree)   *. cB )  *.(1.0 /. timestep)   ;
   rspeed = if left then {left = vrot; right = 0.0} else {left = 0.0; right = vrot}
 tel
+
 
 node checkError(c : color) returns (err : float)
 let
@@ -57,73 +46,74 @@ tel
 
 node controller(sens : sensors; iti : itielts)
        returns (rspeed : wheels; arriving : bool)
-var 
+ var
   it : itielt;
-  last index : int = 0 ;
+
   compt: int ;
   nextstep : bool ;
-  last colorRoad : colorQ;
-  last colorFront : colorQ;
-let
-  it=iti.[index] default {act=Stop;param=0.0};
-  -- rising_edge
+  colorRoad : colorQ;
+  colorFront : colorQ;
+  index : int;
 
+  h:bool;
+
+let
+  (* get curr iti *) 
+  it=iti[>index<] ;
+ 
+  index = 0 fby (index + if (nextstep) then 1 else 0 );
+  
+
+
+  (* compteur pour la rotation *) 
+  reset
+  	compt= countdown(true,90)
+  every  rising_edge(it.act=Turn);
+  
+  --DEBUGGING
+  --()=dbg_action("action actuell :",it.act);
+  --()=dbg_wheels("rspeed donne ",rspeed);
+  --()=dbg_colorq("couleur de front ", colorFront);
+  --()=dbg_colorq("couleur de sol ", colorRoad);
+  --() = Debug.dbg_float("it.param ",it.param); 
+  --() = Debug.dbg_int("index ",index); 
+   --()=dbg_sensors("sens debug ",sens);
+  
+  
   colorRoad = decode_color(sens.s_road);
   colorFront = decode_color(sens.s_front);
-  
-  reset
-    compt=countdown(it.act=Turn,Mathext.int(abs(it.param))+1) 
-  every rising_edge(it.act=Turn);
+  h= false fby not h;
 
-
-  index= 
-  0 fby (index + 
-            if (rising_edge(colorRoad = Green) or nextstep ) 
-            then 1 else 0);
-  
-  -- *** Debugging ***
-  --()=Debug.dbg_int("INDEX :",index);
-  --()=Debug.dbg_int("compt",compt);
-  --()=dbg_sensors("sens debug ",sens);
-  --()=dbg_colorq("couleur de feux ", colorFront);
-  --()=dbg_colorq("couleur de sol ", colorRoad);
-  
-  --()=dbg_action("action actuell :",it.act);
-  --()=Debug.dbg_float("param ",it.param);
-  --()=dbg_wheels("rspeed donne ",rspeed);
- 
-
- 
-  switch(it.act) 
-    | Go do 
-      (* On calcule la correction *)
-      rspeed = if (sens.s_sonar<=100) then idlew
-                else if (colorRoad = Other) then pid(checkError(sens.s_road), it.param) 
+  switch(it.act)
+  | Go do
+  	
+  	rspeed =if (sens.s_sonar<=100) then idlew  -- if there have a obstacle then stop 
+                else if (colorRoad = Other) then pid(checkError(sens.s_road), if h then it.param else 10.0) 
                 else if (colorFront = Red or colorFront = Amber) then idlew 
-                else {left=Mathext.floor(vitesseTovRot(it.param));right=Mathext.floor(vitesseTovRot(it.param))};
-      
-      arriving=false;
-      nextstep=false;
+                else {left=Mathext.floor(vitesseTovRot(10.0));right=Mathext.floor(vitesseTovRot(10.0))};
+   
 
-    | Turn do 
-    (* Si la valeur de it.param est positif, on tourne à gauche sinon c'est à droite *)
-
-      rspeed= if compt>=0 then rotate1degree(it.param<.0.0) 
-                else if sens.s_road.red>10 then rotate1degree(false) 
-                else if sens.s_road.green>10 then rotate1degree(true) 
-                else idlew; 
-
-
-      nextstep = compt <0 and sens.s_road.red<=10 and sens.s_road.green<=10;
-      () = Debug.dbg_int("compt ",compt);
-      
-      arriving=false;
-    
-    | Stop do 
+    arriving=false;
+    nextstep= rising_edge(colorRoad =Green);
+  | Turn do
+  	  rspeed= if compt>=0 then rotate( it.param <. 0.0,1.0)
+  	  else if compt=(-1) and true then rotate(it.param <. 0.0,0.5)
+  	  (* these condition is to find the new segment after the rotation*)
+          else if sens.s_road.red>10 then rotate(false,0.5) 
+          else if sens.s_road.green>10 then rotate(true,0.5) 
+          else idlew;  
+          
+          nextstep = compt <0 and sens.s_road.red<=10 and  sens.s_road.green<=10 ;
+          arriving=false;
+          --() = Debug.dbg_int("compt ",compt);
+          
+  | Stop do 
       rspeed=idlew;
       arriving=true;
       nextstep=false;
-    end;
-    
+
+  end;
+  
+  
 
 tel

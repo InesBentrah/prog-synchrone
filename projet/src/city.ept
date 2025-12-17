@@ -78,10 +78,12 @@ let
   norm = Mathext.sqrt(data.dir_x *. data.dir_x +. data.dir_y *. data.dir_y);
   error = data.dir_x *. Mathext.cos(ang) +. data.dir_y *. Mathext.sin(ang);
 
-  -- () = Debug.dbg_float("heading angle (rad)", ang);
+  --() = Debug.dbg_float("heading angle (rad)", ang);
   -- () = Debug.dbg_float("dir_x", data.dir_x);
   -- () = Debug.dbg_float("dir_y", data.dir_y);
   -- () = Debug.dbg_float("error", error);
+  
+  --()= Debug.dbg_float("heading angle ", ph.ph_head);
 
   -- () = Debug.dbg_bool("wrong_dir ?", wrong);
 
@@ -237,6 +239,8 @@ let
   
   cpt_collision = 0 -> pre(cpt_collision) + (if e.collisionEvent then 1 else 0);
   () = Debug.dbg_int("--> COLLISION", cpt_collision);
+ 
+  
 
   score = (10000 fby score)
           + if Utilities.rising_edge(rstatus = Arrived) then 1000 else 0
@@ -254,5 +258,8 @@ var v : float;
 let
   v = Utilities.variation(ph.ph_vel >=. 1.0, ph.ph_head, timestep)
       /. (1.0 +. Utilities.uptime(ph.ph_vel, timestep));
+      
+ 
+  
   score = Mathext.int(1000.0 -. v);
 tel
