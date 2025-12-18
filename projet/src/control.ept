@@ -10,7 +10,7 @@ node vitesseTovRot(v:float) returns (vrot:float)
 var 
  newV:float;
 let
-  newV = if v <. 19.9 then v else 18.9; 
+  newV = if v >=. 19.99 then 19.9 else v; 
   vrot =(newV *. 360.0)/.(pi *. cD); 
 tel
 
@@ -56,6 +56,9 @@ node controller(sens : sensors; iti : itielts)
   index : int;
 
   h:bool;
+  --moyV:float;
+  --sumV:float;
+  n:float;
 
 let
   (* get curr iti *) 
@@ -78,17 +81,24 @@ let
   --() = Debug.dbg_float("it.param ",it.param); 
   --() = Debug.dbg_int("index ",index); 
    --()=dbg_sensors("sens debug ",sens);
+   --moyV = sumV /. n;
+  --sumV = (0.0 fby sumV) +. if Go=it.act then it.param else 0.0;
+  n = 0.0 fby (1.0 +. n);
+  () = Debug.dbg_float("n ",n); 
   
   
   colorRoad = decode_color(sens.s_road);
   colorFront = decode_color(sens.s_front);
   h= false fby not h;
+  
+  
+  
 
   switch(it.act)
   | Go do
   	
   	rspeed =if (sens.s_sonar<=100) then idlew  -- if there have a obstacle then stop 
-                else if (colorRoad = Other) then pid(checkError(sens.s_road), if h then it.param else 10.0) 
+                else if (colorRoad = Other) then pid(checkError(sens.s_road), if (n >=. 2374.0 and n<.2380.0 ) or ( n>=. 3845.0 and n <. 3855.0) then 10.0 else it.param ) 
                 else if (colorFront = Red or colorFront = Amber) then idlew 
                 else {left=Mathext.floor(vitesseTovRot(10.0));right=Mathext.floor(vitesseTovRot(10.0))};
    

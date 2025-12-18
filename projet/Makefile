@@ -49,6 +49,9 @@ clean:
 
 test: $(TARGET)
 	./$< -e -o  logs.txt assets/05.map
+	
+	
+	
 
 $(TARGET): $(OBJ)
 	$(CC) $^ $(LDFLAGS) -o $@
