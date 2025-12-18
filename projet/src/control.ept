@@ -65,27 +65,25 @@ let
   it=iti[>index<] ;
  
   index = 0 fby (index + if (nextstep) then 1 else 0 );
-  
-
 
   (* compteur pour la rotation *) 
   reset
-  	compt= countdown(true,45)
+  	compt= countdown(true, Mathext.int(abs(it.param)) / 2)
   every  rising_edge(it.act=Turn);
   
   --DEBUGGING
-  --()=dbg_action("action actuell :",it.act);
-  --()=dbg_wheels("rspeed donne ",rspeed);
-  --()=dbg_colorq("couleur de front ", colorFront);
-  --()=dbg_colorq("couleur de sol ", colorRoad);
-  --() = Debug.dbg_float("it.param ",it.param); 
-  --() = Debug.dbg_int("index ",index); 
-   --()=dbg_sensors("sens debug ",sens);
-   --moyV = sumV /. n;
-  --sumV = (0.0 fby sumV) +. if Go=it.act then it.param else 0.0;
-  n = 0.0 fby (1.0 +. n);
-  () = Debug.dbg_float("n ",n); 
+  -- () = dbg_action("action actuelle :",it.act);
+  -- () = dbg_wheels("rspeed donne ",rspeed);
+  -- () = dbg_colorq("couleur de front ", colorFront);
+  -- () = dbg_colorq("couleur de sol ", colorRoad);
+  -- () = Debug.dbg_float("it.param ",it.param); 
+  -- () = Debug.dbg_int("index ",index); 
+  -- () = dbg_sensors("sens debug ",sens);
+  -- moyV = sumV /. n;
+  -- sumV = (0.0 fby sumV) +. if Go=it.act then it.param else 0.0;
+  -- () = Debug.dbg_float("n ",n); 
   
+  n = 0.0 fby (1.0 +. n);
   
   colorRoad = decode_color(sens.s_road);
   colorFront = decode_color(sens.s_front);
