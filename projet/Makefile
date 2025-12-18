@@ -48,7 +48,7 @@ clean:
 	rm -f $(subst .o,.h,$(HEPT_OBJ))
 
 test: $(TARGET)
-	./$< -e -o  logs.txt assets/05.map
+	./$< -e -o  logs.txt assets/06.map
 	
 	
 	

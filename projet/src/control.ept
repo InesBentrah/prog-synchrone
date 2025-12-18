@@ -70,7 +70,7 @@ let
 
   (* compteur pour la rotation *) 
   reset
-  	compt= countdown(true,90)
+  	compt= countdown(true,45)
   every  rising_edge(it.act=Turn);
   
   --DEBUGGING
@@ -106,11 +106,11 @@ let
     arriving=false;
     nextstep= rising_edge(colorRoad =Green);
   | Turn do
-  	  rspeed= if compt>=0 then rotate( it.param <. 0.0,1.0)
-  	  else if compt=(-1) and true then rotate(it.param <. 0.0,0.5)
+  	  rspeed= if compt>=0 then rotate( it.param <. 0.0,2.0)
+  	  else if compt=(-1) and true then rotate(it.param <. 0.0,1.0)
   	  (* these condition is to find the new segment after the rotation*)
-          else if sens.s_road.red>10 then rotate(false,0.5) 
-          else if sens.s_road.green>10 then rotate(true,0.5) 
+          else if sens.s_road.red>10 then rotate(false,1.0) 
+          else if sens.s_road.green>10 then rotate(true,1.0) 
           else idlew;  
           
           nextstep = compt <0 and sens.s_road.red<=10 and  sens.s_road.green<=10 ;
